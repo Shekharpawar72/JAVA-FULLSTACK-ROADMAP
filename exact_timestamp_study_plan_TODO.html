@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java + Spring Boot Study Plan</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; color: #1a1a1a; padding: 24px 16px; }
+  .container { max-width: 860px; margin: 0 auto; }
+
+  .header { background: #fff; border: 1px solid #e8e8e0; border-radius: 14px; padding: 20px 24px; margin-bottom: 16px; }
+  .header h1 { font-size: 18px; font-weight: 700; color: #1a1a1a; margin-bottom: 4px; }
+  .header p { font-size: 13px; color: #888; }
+
+  .progress-wrap { background: #fff; border: 1px solid #e8e8e0; border-radius: 14px; padding: 16px 24px; margin-bottom: 16px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-label { font-size: 13px; font-weight: 600; color: #444; }
+  .progress-count { font-size: 13px; font-weight: 700; color: #185FA5; }
+  .progress-bar-bg { height: 8px; background: #eef2f8; border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: #185FA5; border-radius: 4px; transition: width 0.4s ease; }
+  .phase-pills { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .phase-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid #e0e0e0; color: #aaa; background: #fafafa; transition: all 0.2s; }
+  .phase-pill.partial { background: #E6F1FB; color: #185FA5; border-color: #B5D4F4; }
+  .phase-pill.done { background: #e1f5ee; color: #0F6E56; border-color: #9FE1CB; font-weight: 600; }
+
+  .phase { background: #fff; border: 1px solid #e8e8e0; border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+  .ph-header { display: flex; align-items: center; gap: 10px; padding: 13px 18px; border-bottom: 1px solid #f0f0e8; }
+  .ph-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .ph-title { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+  .ph-sub { font-size: 11px; color: #bbb; margin-left: auto; white-space: nowrap; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 10px; font-weight: 600; color: #bbb; text-transform: uppercase; letter-spacing: .05em; padding: 7px 14px; border-bottom: 1px solid #f0f0e8; text-align: left; background: #fafaf8; }
+  td { padding: 10px 14px; border-bottom: 1px solid #f5f5f0; vertical-align: middle; font-size: 12px; color: #333; }
+  tr:last-child td { border-bottom: none; }
+  tr.row-done td { opacity: 0.4; }
+  tr.row-done .topic-name { text-decoration: line-through; color: #bbb; }
+
+  .cb-wrap { width: 44px; text-align: center; }
+  .cb { width: 20px; height: 20px; border: 1.5px solid #d0d0d0; border-radius: 5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; background: #fff; user-select: none; }
+  .cb:hover { border-color: #185FA5; background: #EFF6FF; }
+  .cb.checked { background: #185FA5; border-color: #185FA5; }
+  .cb.checked::after { content: ''; display: block; width: 5px; height: 9px; border: 2px solid #fff; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px, -1px); }
+
+  .topic-name { font-weight: 600; font-size: 12px; color: #222; }
+  .topic-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+  .ts { font-family: 'Courier New', monospace; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 5px; white-space: nowrap; display: inline-block; }
+  .imp { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+
+  .switch-banner { background: #e1f5ee; border: 1.5px solid #5DCAA5; border-radius: 12px; padding: 14px 18px; margin: 14px 0; display: flex; align-items: flex-start; gap: 12px; }
+  .switch-title { font-size: 13px; font-weight: 700; color: #085041; margin-bottom: 5px; }
+  .switch-desc { font-size: 12px; color: #0F6E56; line-height: 1.6; }
+  .ts-inline { font-family: monospace; background: #9FE1CB; padding: 1px 6px; border-radius: 4px; color: #085041; font-size: 11px; font-weight: 700; }
+
+  .skip-box { background: #fafafa; border: 1px solid #eee; border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
+  .skip-label { font-size: 11px; font-weight: 700; color: #bbb; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .chip { font-size: 11px; padding: 3px 9px; border-radius: 10px; border: 1px solid #F7C1C1; background: #FCEBEB; color: #A32D2D; display: inline-block; margin: 3px; }
+
+  .congrats { display: none; background: linear-gradient(135deg, #e1f5ee, #d0f0e0); border: 2px solid #1D9E75; border-radius: 14px; padding: 24px; text-align: center; margin-top: 16px; }
+  .congrats.show { display: block; }
+  .congrats h2 { font-size: 22px; font-weight: 800; color: #085041; margin-bottom: 8px; }
+  .congrats p { font-size: 13px; color: #0F6E56; line-height: 1.6; }
+
+  tr.highlight-row { background: #fffdf0 !important; }
+
+  @media (max-width: 600px) {
+    body { padding: 10px 8px; }
+    th:nth-child(4), td:nth-child(4) { display: none; }
+    .ph-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>Java + Spring Boot Study Plan</h1>
+    <p>Telusko Video 2 &rarr; Video 1 &nbsp;·&nbsp; Har topic complete karo toh checkbox tick karo &nbsp;·&nbsp; Progress browser mein save rehta hai</p>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-label">Overall Progress</span>
+      <span class="progress-count" id="prog-count">0 / 26 topics (0%)</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+    </div>
+    <div class="phase-pills">
+      <span class="phase-pill" id="pill-p1">Phase 1 &middot; Core Java (10)</span>
+      <span class="phase-pill" id="pill-p2">Phase 2 &middot; JUnit + Git (3)</span>
+      <span class="phase-pill" id="pill-p3">Phase 3 &middot; Spring Stack (7)</span>
+      <span class="phase-pill" id="pill-p4">Phase 4 &middot; Spring Boot (2)</span>
+      <span class="phase-pill" id="pill-p5">Phase 5 &middot; Video 1 (4)</span>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase">
+    <div class="ph-header" style="border-left: 4px solid #185FA5;">
+      <span class="ph-badge" style="background:#E6F1FB;color:#185FA5">Phase 1</span>
+      <span class="ph-title">Core Java &mdash; Video 2</span>
+      <span class="ph-sub">00:00:00 &rarr; 13:13:07 &nbsp;&middot;&nbsp; ~13 hrs</span>
+    </div>
+    <table>
+      <thead><tr><th class="cb-wrap"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr id="row-1" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-1" onclick="toggle(1)"></div></td>
+          <td><div class="topic-name">Setup + How Java Works</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">00:00:00 &rarr; 00:36:33</span></td>
+          <td>JDK install, first program, JVM samjho</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-2" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-2" onclick="toggle(2)"></div></td>
+          <td><div class="topic-name">Variables, Operators, Conditions</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">00:36:34 &rarr; 02:17:49</span></td>
+          <td>Data types, if-else, switch, ternary</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-3" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-3" onclick="toggle(3)"></div></td>
+          <td><div class="topic-name">Loops</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">02:17:50 &rarr; 02:51:47</span></td>
+          <td>while, do-while, for &mdash; sab karo</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-4" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-4" onclick="toggle(4)"></div></td>
+          <td><div class="topic-name">Class, Object, Methods, Arrays</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">02:51:48 &rarr; 04:34:06</span></td>
+          <td>OOP foundation, Stack &amp; Heap important hai</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-5" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-5" onclick="toggle(5)"></div></td>
+          <td><div class="topic-name">String, Static, Encapsulation</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">04:35:07 &rarr; 05:49:35</span></td>
+          <td>Immutable string, getters/setters, constructor</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-6" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-6" onclick="toggle(6)"></div></td>
+          <td><div class="topic-name">Inheritance, Polymorphism</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">06:10:51 &rarr; 07:40:16</span></td>
+          <td>Method overriding, Dynamic dispatch, upcasting</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-7" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-7" onclick="toggle(7)"></div></td>
+          <td><div class="topic-name">Abstract, Interface, Lambda</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">07:41:17 &rarr; 09:10:40</span></td>
+          <td>Functional interface + Lambda &mdash; Spring mein bahut use</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-8" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-8" onclick="toggle(8)"></div></td>
+          <td><div class="topic-name">Exception Handling</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">09:10:41 &rarr; 10:15:24</span></td>
+          <td>try-catch, custom exception, throws</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-9" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-9" onclick="toggle(9)"></div></td>
+          <td><div class="topic-name">Threads</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">10:15:25 &rarr; 11:03:44</span></td>
+          <td>Concepts samjho, deep dive baad mein</td>
+          <td><span class="imp" style="background:#FAEEDA;color:#854F0B">Light</span></td>
+        </tr>
+        <tr id="row-10" data-phase="p1">
+          <td class="cb-wrap"><div class="cb" id="cb-10" onclick="toggle(10)"></div></td>
+          <td><div class="topic-name">Collections + Stream API</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">11:03:45 &rarr; 13:13:07</span></td>
+          <td>ArrayList, Map, Set, Stream &mdash; daily use in Spring</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="phase">
+    <div class="ph-header" style="border-left: 4px solid #185FA5;">
+      <span class="ph-badge" style="background:#E6F1FB;color:#185FA5">Phase 2</span>
+      <span class="ph-title">JUnit &middot; DSA &middot; Git &mdash; Video 2</span>
+      <span class="ph-sub">13:13:08 &rarr; 23:12:19</span>
+    </div>
+    <table>
+      <thead><tr><th class="cb-wrap"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr id="row-11" data-phase="p2">
+          <td class="cb-wrap"><div class="cb" id="cb-11" onclick="toggle(11)"></div></td>
+          <td><div class="topic-name">JUnit</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">13:13:08 &rarr; 16:04:38</span></td>
+          <td>Unit testing basics &mdash; ek baar dekho</td>
+          <td><span class="imp" style="background:#FAEEDA;color:#854F0B">Light</span></td>
+        </tr>
+        <tr id="row-12" data-phase="p2">
+          <td class="cb-wrap"><div class="cb" id="cb-12" onclick="toggle(12)"></div></td>
+          <td><div class="topic-name">DSA</div><div class="topic-sub">Arrays, Search, Sort, LinkedList, Stack, Queue, Tree</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">16:04:39 &rarr; 21:11:49</span></td>
+          <td>Placement ke liye karo, Spring ke liye optional abhi</td>
+          <td><span class="imp" style="background:#FCEBEB;color:#A32D2D">Optional</span></td>
+        </tr>
+        <tr id="row-13" data-phase="p2">
+          <td class="cb-wrap"><div class="cb" id="cb-13" onclick="toggle(13)"></div></td>
+          <td><div class="topic-name">Git</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">21:11:50 &rarr; 23:12:19</span></td>
+          <td>Commit, push, pull, branch &mdash; aaj se use karo</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="phase">
+    <div class="ph-header" style="border-left: 4px solid #185FA5;">
+      <span class="ph-badge" style="background:#E6F1FB;color:#185FA5">Phase 3</span>
+      <span class="ph-title">JDBC &middot; Servlet &middot; Hibernate &middot; REST &middot; Spring &mdash; Video 2</span>
+      <span class="ph-sub">23:12:20 &rarr; 40:41:12</span>
+    </div>
+    <table>
+      <thead><tr><th class="cb-wrap"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr id="row-14" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-14" onclick="toggle(14)"></div></td>
+          <td><div class="topic-name">JDBC</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">23:12:20 &rarr; 24:33:03</span></td>
+          <td>Concept samjho &mdash; Spring JPA yahi karta hai internally</td>
+          <td><span class="imp" style="background:#FAEEDA;color:#854F0B">Concept only</span></td>
+        </tr>
+        <tr id="row-15" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-15" onclick="toggle(15)"></div></td>
+          <td><div class="topic-name">Servlet &amp; JSP</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">24:33:04 &rarr; 30:29:57</span></td>
+          <td>1.5x speed pe dekho &mdash; Spring MVC ki neev</td>
+          <td><span class="imp" style="background:#FAEEDA;color:#854F0B">1.5x speed</span></td>
+        </tr>
+        <tr id="row-16" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-16" onclick="toggle(16)"></div></td>
+          <td><div class="topic-name">Hibernate</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">30:29:58 &rarr; 33:23:19</span></td>
+          <td>ORM concept, annotations, mapping &mdash; JPA ka base</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-17" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-17" onclick="toggle(17)"></div></td>
+          <td><div class="topic-name">REST API + JPA Theory</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">33:23:20 &rarr; 36:24:16</span></td>
+          <td>HTTP methods, status codes, JPA intro</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-18" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-18" onclick="toggle(18)"></div></td>
+          <td><div class="topic-name">Spring Framework Core</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">36:24:17 &rarr; 37:46:53</span></td>
+          <td>DI, IoC, Autowire, Bean &mdash; Spring Boot ka dil</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-19" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-19" onclick="toggle(19)"></div></td>
+          <td><div class="topic-name">Spring JDBC + Spring MVC</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">37:46:54 &rarr; 39:41:38</span></td>
+          <td>RequestParam, Model, ModelAttribute &mdash; MVC pattern</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-20" data-phase="p3">
+          <td class="cb-wrap"><div class="cb" id="cb-20" onclick="toggle(20)"></div></td>
+          <td><div class="topic-name">Spring Data JPA</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">40:12:45 &rarr; 40:41:12</span></td>
+          <td>Repository pattern &mdash; DB queries easy ho jaati hain</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase">
+    <div class="ph-header" style="border-left: 4px solid #185FA5;">
+      <span class="ph-badge" style="background:#E6F1FB;color:#185FA5">Phase 4</span>
+      <span class="ph-title">Spring Boot REST + Project &mdash; Video 2</span>
+      <span class="ph-sub">40:41:13 &rarr; 43:45:46 &nbsp;&middot;&nbsp; SWITCH POINT</span>
+    </div>
+    <table>
+      <thead><tr><th class="cb-wrap"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr id="row-21" data-phase="p4">
+          <td class="cb-wrap"><div class="cb" id="cb-21" onclick="toggle(21)"></div></td>
+          <td><div class="topic-name">REST API using Spring Boot</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">40:41:13 &rarr; 41:17:31</span></td>
+          <td>GET/POST/PUT/DELETE endpoints banana &mdash; practical</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-22" data-phase="p4" class="highlight-row">
+          <td class="cb-wrap"><div class="cb" id="cb-22" onclick="toggle(22)"></div></td>
+          <td><div class="topic-name">Spring Boot MVC Project &#9733;</div><div class="topic-sub">&larr; Video 2 ka last stop. Karo, khud banao, phir switch</div></td>
+          <td><span class="ts" style="background:#E6F1FB;color:#185FA5">41:17:32 &rarr; 43:45:46</span></td>
+          <td>Project khud banao bina video dekhke &mdash; confidence test</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must + Practice</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="switch-banner">
+    <div style="font-size:22px;flex-shrink:0;">&hArr;</div>
+    <div>
+      <div class="switch-title">Exactly yahan switch karo &rarr; Video 1 pe (timestamp 41:40:32)</div>
+      <div class="switch-desc">Video 2 ka <span class="ts-inline">43:45:46</span> complete ho jaye &mdash; phir Video 1 ka <span class="ts-inline">41:40:32</span> se shuru karo. MongoDB project (V2: 43:45:47) aur Spring AOP skip karo &mdash; abhi zaroorat nahi.</div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="phase">
+    <div class="ph-header" style="border-left: 4px solid #EF9F27;">
+      <span class="ph-badge" style="background:#FAEEDA;color:#854F0B">Phase 5</span>
+      <span class="ph-title">Security &middot; Docker &middot; Cloud &mdash; Video 1</span>
+      <span class="ph-sub">Video 1 timestamps</span>
+    </div>
+    <table>
+      <thead><tr><th class="cb-wrap"></th><th>Topic</th><th>Timestamp (V1)</th><th>Notes</th><th>Priority</th></tr></thead>
+      <tbody>
+        <tr id="row-23" data-phase="p5">
+          <td class="cb-wrap"><div class="cb" id="cb-23" onclick="toggle(23)"></div></td>
+          <td><div class="topic-name">Spring Security + JWT + OAuth2</div></td>
+          <td><span class="ts" style="background:#FAEEDA;color:#854F0B">41:40:32 &rarr; 44:56:27</span></td>
+          <td>Updated &mdash; OAuth2 bhi hai jo V2 mein nahi tha</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-24" data-phase="p5">
+          <td class="cb-wrap"><div class="cb" id="cb-24" onclick="toggle(24)"></div></td>
+          <td><div class="topic-name">Docker for Java</div></td>
+          <td><span class="ts" style="background:#FAEEDA;color:#854F0B">47:18:23 &rarr; 49:30:25</span></td>
+          <td>Spring Boot app containerize karo</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-25" data-phase="p5">
+          <td class="cb-wrap"><div class="cb" id="cb-25" onclick="toggle(25)"></div></td>
+          <td><div class="topic-name">Cloud Deployment</div></td>
+          <td><span class="ts" style="background:#FAEEDA;color:#854F0B">49:30:26 &rarr; 50:59:00</span></td>
+          <td>App live karo &mdash; portfolio ke liye zaroori</td>
+          <td><span class="imp" style="background:#E1F5EE;color:#0F6E56">Must</span></td>
+        </tr>
+        <tr id="row-26" data-phase="p5">
+          <td class="cb-wrap"><div class="cb" id="cb-26" onclick="toggle(26)"></div></td>
+          <td><div class="topic-name">Microservices + Kafka</div></td>
+          <td><span class="ts" style="background:#FAEEDA;color:#854F0B">52:08:08 &rarr; 55:34:31</span></td>
+          <td>Sab solid hone ke baad &mdash; rush mat karo</td>
+          <td><span class="imp" style="background:#FCEBEB;color:#A32D2D">Last mein</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="skip-box">
+    <div class="skip-label">Skip list &mdash; abhi mat karo, baad mein kabhi</div>
+    <span class="chip">V2: MongoDB project (43:45:47)</span>
+    <span class="chip">V2: Spring AOP (45:01:07)</span>
+    <span class="chip">V1: Spring AI</span>
+    <span class="chip">V1: Jenkins</span>
+    <span class="chip">V1: Terraform</span>
+    <span class="chip">V1: Ansible</span>
+    <span class="chip">V1: Linux</span>
+  </div>
+
+  <div class="congrats" id="congrats">
+    <h2>Sab complete kar liya bhai! 🎉</h2>
+    <p>Ab ek solid Java + Spring Boot developer ho tum.<br>Next step: System Design shuru karo aur ek real project deploy karo on GitHub!</p>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 26;
+  const phaseMap = {
+    p1: [1,2,3,4,5,6,7,8,9,10],
+    p2: [11,12,13],
+    p3: [14,15,16,17,18,19,20],
+    p4: [21,22],
+    p5: [23,24,25,26]
+  };
+
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem('javaplan_v2') || '{}'); } catch(e) { state = {}; }
+
+  function init() {
+    for (let id = 1; id <= TOTAL; id++) {
+      if (state[id]) applyDone(id, false);
+    }
+    updateProgress();
+  }
+
+  function toggle(id) {
+    state[id] = !state[id];
+    try { localStorage.setItem('javaplan_v2', JSON.stringify(state)); } catch(e) {}
+    applyDone(id, true);
+    updateProgress();
+  }
+
+  function applyDone(id, animate) {
+    const row = document.getElementById('row-' + id);
+    const cb = document.getElementById('cb-' + id);
+    if (state[id]) {
+      cb.classList.add('checked');
+      row.classList.add('row-done');
+      if (animate) { row.style.transition = 'opacity 0.3s'; }
+    } else {
+      cb.classList.remove('checked');
+      row.classList.remove('row-done');
+    }
+  }
+
+  function updateProgress() {
+    const done = Object.values(state).filter(Boolean).length;
+    const pct = Math.round((done / TOTAL) * 100);
+    document.getElementById('prog-bar').style.width = pct + '%';
+    document.getElementById('prog-count').textContent = done + ' / ' + TOTAL + ' topics (' + pct + '%)';
+
+    for (const [phase, ids] of Object.entries(phaseMap)) {
+      const pDone = ids.filter(id => state[id]).length;
+      const pill = document.getElementById('pill-' + phase);
+      if (pDone === ids.length) { pill.className = 'phase-pill done'; }
+      else if (pDone > 0) { pill.className = 'phase-pill partial'; }
+      else { pill.className = 'phase-pill'; }
+    }
+
+    document.getElementById('congrats').className = done === TOTAL ? 'congrats show' : 'congrats';
+  }
+
+  init();
+</script>
+</body>
+</html>

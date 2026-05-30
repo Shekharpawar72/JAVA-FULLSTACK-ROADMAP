@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java + Spring Boot — Study Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f14;--card:#13161e;--card2:#181c26;--border:#232838;--border2:#2c3347;--blue:#4f8ef7;--blue-dim:#1e2f54;--blue-glow:rgba(79,142,247,.15);--green:#3ecf8e;--green-dim:#0e2e20;--orange:#f59e42;--orange-dim:#2e1e08;--red:#f25c5c;--red-dim:#2e0e0e;--yellow:#f5d642;--text:#e8eaf2;--text2:#7c85a0;--text3:#4a5168;--r:14px;--rs:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);padding:0 0 60px}
+.container{max-width:900px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+.hero{padding:48px 0 32px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--blue);background:var(--blue-dim);border:1px solid rgba(79,142,247,.3);padding:4px 12px;border-radius:20px;margin-bottom:16px;letter-spacing:.05em}
+.hero-tag::before{content:'';width:6px;height:6px;background:var(--blue);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.15;margin-bottom:8px}
+.hero h1 span{color:var(--blue)}
+.hero-sub{font-size:13px;color:var(--text2);line-height:1.6}
+.daily-banner{background:linear-gradient(135deg,#0f1929,#111828);border:1px solid rgba(79,142,247,.35);border-radius:var(--r);padding:20px 24px;margin-bottom:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.daily-title{grid-column:1/-1;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:2px}
+.sched{background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:var(--rs);padding:12px 14px}
+.sched .day{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.sched .time{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:var(--yellow);margin-bottom:4px}
+.sched .desc{font-size:11px;color:var(--text2);line-height:1.5}
+.sched-note{grid-column:1/-1;font-size:11px;color:var(--text2);background:rgba(245,212,66,.05);border:1px solid rgba(245,212,66,.15);border-radius:var(--rs);padding:9px 12px;line-height:1.6}
+.sched-note strong{color:var(--yellow)}
+.timer-wrap{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:20px 24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.timer-label{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.timer-display{font-family:'JetBrains Mono',monospace;font-size:44px;font-weight:600;color:var(--text);letter-spacing:.05em;line-height:1;min-width:150px;transition:color .3s}
+.timer-display.running{color:var(--green)}
+.timer-display.warning{color:var(--orange);animation:bwarn 1s infinite}
+.timer-display.done{color:var(--red)}
+@keyframes bwarn{0%,100%{opacity:1}50%{opacity:.6}}
+.timer-info{flex:1;min-width:160px}
+.session-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);margin-top:8px}
+.session-count span{color:var(--green);font-weight:600}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.preset-btn{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:4px 11px;border-radius:6px;border:1px solid var(--border2);background:var(--card2);color:var(--text2);cursor:pointer;transition:all .15s}
+.preset-btn:hover,.preset-btn.active{background:var(--blue-dim);color:var(--blue);border-color:rgba(79,142,247,.4)}
+.timer-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.05em;padding:9px 18px;border-radius:var(--rs);border:none;cursor:pointer;transition:all .15s;text-transform:uppercase}
+.btn-start{background:var(--blue);color:#fff}
+.btn-start:hover{background:#6fa3f9;transform:translateY(-1px)}
+.btn-pause{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(245,158,66,.3)}
+.btn-pause:hover{background:rgba(245,158,66,.2)}
+.btn-reset{background:var(--card2);color:var(--text2);border:1px solid var(--border2)}
+.btn-reset:hover{color:var(--text)}
+.ring-wrap{position:relative;flex-shrink:0}
+.timer-ring{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--border2);stroke-width:4}
+.ring-fill{fill:none;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .5s}
+.prog-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:20px 24px;margin-bottom:24px}
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.prog-heading{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.1em}
+.prog-pct{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;color:var(--blue)}
+.prog-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:12px}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .5s cubic-bezier(.4,0,.2,1)}
+.prog-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);margin-bottom:14px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{font-size:11px;font-weight:600;padding:4px 12px;border-radius:20px;border:1px solid var(--border2);color:var(--text3);background:var(--card2);font-family:'JetBrains Mono',monospace;transition:all .2s}
+.pill.partial{background:var(--blue-dim);color:var(--blue);border-color:rgba(79,142,247,.4)}
+.pill.done{background:var(--green-dim);color:var(--green);border-color:rgba(62,207,142,.4)}
+.pill.done::after{content:' ✓'}
+.phase{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);margin-bottom:16px;overflow:hidden;transition:border-color .2s}
+.phase:hover{border-color:var(--border)}
+.ph-head{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:linear-gradient(90deg,rgba(255,255,255,.02),transparent)}
+.ph-badge{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.06em;flex-shrink:0}
+.ph-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.ph-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);margin-left:auto;white-space:nowrap}
+.ph-cnt{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);flex-shrink:0}
+table{width:100%;border-collapse:collapse}
+th{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:8px 16px;text-align:left;border-bottom:1px solid var(--border);background:rgba(255,255,255,.01)}
+td{padding:11px 16px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:12px;color:var(--text2)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody tr.row-done td{opacity:.3}
+tbody tr.row-done .tn{text-decoration:line-through;color:var(--text3)}
+.hl{background:rgba(245,212,66,.03)!important}
+.hl:hover{background:rgba(245,212,66,.06)!important}
+.cbw{width:48px;text-align:center}
+.cb{width:20px;height:20px;border:1.5px solid var(--border2);border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:var(--card2);user-select:none;transition:all .15s;flex-shrink:0}
+.cb:hover{border-color:var(--blue);background:var(--blue-dim)}
+.cb.checked{background:var(--blue);border-color:var(--blue);box-shadow:0 0 10px rgba(79,142,247,.4)}
+.cb.checked::after{content:'';display:block;width:5px;height:9px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
+.tn{font-weight:600;font-size:12px;color:var(--text)}
+.ts-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.ts{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;white-space:nowrap;display:inline-block}
+.imp{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;letter-spacing:.04em}
+.sw-banner{background:linear-gradient(135deg,var(--green-dim),#0c2820);border:1px solid rgba(62,207,142,.3);border-radius:var(--r);padding:16px 20px;margin:16px 0;display:flex;align-items:flex-start;gap:14px}
+.sw-icon{font-size:24px;flex-shrink:0}
+.sw-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--green);margin-bottom:6px}
+.sw-desc{font-size:12px;color:#6ecfa0;line-height:1.7}
+.tsi{font-family:'JetBrains Mono',monospace;background:rgba(62,207,142,.15);padding:1px 7px;border-radius:4px;color:var(--green);font-size:11px;font-weight:700}
+.skip-box{background:var(--card);border:1px solid var(--border2);border-radius:var(--r);padding:16px 20px;margin-top:16px}
+.skip-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.skip-lbl::before{content:'';display:block;height:1px;width:20px;background:var(--border2)}
+.chip{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 9px;border-radius:6px;border:1px solid rgba(242,92,92,.25);background:rgba(242,92,92,.08);color:#f07070;display:inline-block;margin:3px}
+.congrats{display:none;background:linear-gradient(135deg,#0a1e10,#0c2820);border:2px solid var(--green);border-radius:var(--r);padding:32px;text-align:center;margin-top:20px;animation:popin .4s cubic-bezier(.175,.885,.32,1.275)}
+.congrats.show{display:block}
+@keyframes popin{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.congrats h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--green);margin-bottom:10px}
+.congrats p{font-size:13px;color:#6ecfa0;line-height:1.7}
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--card);border:1px solid var(--green);border-radius:var(--rs);padding:12px 18px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--green);transform:translateY(80px);opacity:0;transition:all .3s cubic-bezier(.175,.885,.32,1.275);max-width:280px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.warn{border-color:var(--orange);color:var(--orange)}
+.toast.done{border-color:var(--red);color:var(--red)}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@media(max-width:640px){th:nth-child(4),td:nth-child(4){display:none}.ph-sub,.ph-cnt{display:none}.timer-display{font-size:32px}.daily-banner{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="hero">
+  <div class="hero-tag">Study Plan Active</div>
+  <h1>Java + <span>Spring Boot</span><br>Learning Roadmap</h1>
+  <p class="hero-sub">Telusko Video 2 → Video 1 &nbsp;·&nbsp; 26 topics &nbsp;·&nbsp; Roz 1–1.5 hrs consistent padho</p>
+</div>
+
+<div class="daily-banner">
+  <div class="daily-title">📅 Daily Study Schedule — 1 hr to 1.5 hrs</div>
+  <div class="sched">
+    <div class="day">Mon · Wed · Fri</div>
+    <div class="time">1:00 hr — Theory</div>
+    <div class="desc">Naya topic dekho, notes banao. Concepts samjho, coding abhi nahi.</div>
+  </div>
+  <div class="sched">
+    <div class="day">Tue · Thu</div>
+    <div class="time">1:30 hr — Practice</div>
+    <div class="desc">Video band karo. Kal jo dekha usse khud code karo — hands-on only.</div>
+  </div>
+  <div class="sched">
+    <div class="day">Saturday</div>
+    <div class="time">1:00 hr — Revision</div>
+    <div class="desc">Week ke saare topics revise karo. Ek small project ya problem solve karo.</div>
+  </div>
+  <div class="sched-note"><strong>⚡ Rule:</strong> Timer start karo → phone band karo → sirf padhai. Ek din miss hua? Koi baat nahi — double mat karo, normal pace se chalo.</div>
+</div>
+
+<div class="timer-wrap">
+  <div class="ring-wrap">
+    <svg class="timer-ring" width="72" height="72" viewBox="0 0 72 72">
+      <circle class="ring-bg" cx="36" cy="36" r="30"/>
+      <circle class="ring-fill" id="ring-fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="0" stroke="var(--blue)"/>
+    </svg>
+  </div>
+  <div class="timer-info">
+    <div class="timer-label">Focus Timer</div>
+    <div class="timer-display" id="timer-display">60:00</div>
+    <div class="session-count">Sessions today: <span id="scnt">0</span></div>
+    <div class="presets">
+      <button class="preset-btn active" onclick="setP(60,this)">1 hr</button>
+      <button class="preset-btn" onclick="setP(90,this)">1.5 hr</button>
+      <button class="preset-btn" onclick="setP(25,this)">25 min</button>
+      <button class="preset-btn" onclick="setP(45,this)">45 min</button>
+    </div>
+  </div>
+  <div class="timer-controls">
+    <button class="btn btn-start" id="btn-s" onclick="startT()">▶ Start</button>
+    <button class="btn btn-pause" id="btn-p" onclick="pauseT()" style="display:none">⏸ Pause</button>
+    <button class="btn btn-reset" onclick="resetT()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="prog-card">
+  <div class="prog-top">
+    <span class="prog-heading">Overall Progress</span>
+    <span class="prog-pct" id="prog-pct">0%</span>
+  </div>
+  <div class="prog-bg"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+  <div class="prog-count" id="prog-count">0 / 26 topics complete</div>
+  <div class="pills">
+    <span class="pill" id="pill-p1">P1 · Core Java</span>
+    <span class="pill" id="pill-p2">P2 · JUnit+Git</span>
+    <span class="pill" id="pill-p3">P3 · Spring Stack</span>
+    <span class="pill" id="pill-p4">P4 · Boot Project</span>
+    <span class="pill" id="pill-p5">P5 · Video 1</span>
+  </div>
+</div>
+
+<!-- PHASE 1 -->
+<div class="phase">
+  <div class="ph-head" style="border-left:3px solid var(--blue)">
+    <span class="ph-badge" style="background:var(--blue-dim);color:var(--blue)">PHASE 01</span>
+    <span class="ph-title">Core Java — Video 2</span>
+    <span class="ph-cnt" id="pc-p1">0/10</span>
+    <span class="ph-sub">00:00:00 → 13:13:07 · ~13 hrs</span>
+  </div>
+  <table>
+    <thead><tr><th class="cbw"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr id="row-1" data-phase="p1"><td class="cbw"><div class="cb" id="cb-1" onclick="toggle(1)"></div></td><td><div class="tn">Setup + How Java Works</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">00:00 → 00:36</span></td><td>JDK install, JVM, first program</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-2" data-phase="p1"><td class="cbw"><div class="cb" id="cb-2" onclick="toggle(2)"></div></td><td><div class="tn">Variables, Operators, Conditions</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">00:36 → 02:17</span></td><td>Data types, if-else, switch, ternary</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-3" data-phase="p1"><td class="cbw"><div class="cb" id="cb-3" onclick="toggle(3)"></div></td><td><div class="tn">Loops</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">02:17 → 02:51</span></td><td>while, do-while, for — sab karo</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-4" data-phase="p1"><td class="cbw"><div class="cb" id="cb-4" onclick="toggle(4)"></div></td><td><div class="tn">Class, Object, Methods, Arrays</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">02:51 → 04:34</span></td><td>OOP foundation, Stack &amp; Heap concept</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-5" data-phase="p1"><td class="cbw"><div class="cb" id="cb-5" onclick="toggle(5)"></div></td><td><div class="tn">String, Static, Encapsulation</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">04:35 → 05:49</span></td><td>Immutable string, getters/setters, constructor</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-6" data-phase="p1"><td class="cbw"><div class="cb" id="cb-6" onclick="toggle(6)"></div></td><td><div class="tn">Inheritance, Polymorphism</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">06:10 → 07:40</span></td><td>Method overriding, dynamic dispatch, upcasting</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-7" data-phase="p1"><td class="cbw"><div class="cb" id="cb-7" onclick="toggle(7)"></div></td><td><div class="tn">Abstract, Interface, Lambda</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">07:41 → 09:10</span></td><td>Functional interface + Lambda — Spring mein daily use</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-8" data-phase="p1"><td class="cbw"><div class="cb" id="cb-8" onclick="toggle(8)"></div></td><td><div class="tn">Exception Handling</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">09:10 → 10:15</span></td><td>try-catch, custom exception, throws</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-9" data-phase="p1"><td class="cbw"><div class="cb" id="cb-9" onclick="toggle(9)"></div></td><td><div class="tn">Threads</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">10:15 → 11:03</span></td><td>Sirf concepts samjho, deep dive baad mein</td><td><span class="imp" style="background:var(--orange-dim);color:var(--orange)">LIGHT</span></td></tr>
+      <tr id="row-10" data-phase="p1"><td class="cbw"><div class="cb" id="cb-10" onclick="toggle(10)"></div></td><td><div class="tn">Collections + Stream API</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">11:03 → 13:13</span></td><td>ArrayList, Map, Set, Stream — Spring mein har jagah</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- PHASE 2 -->
+<div class="phase">
+  <div class="ph-head" style="border-left:3px solid var(--blue)">
+    <span class="ph-badge" style="background:var(--blue-dim);color:var(--blue)">PHASE 02</span>
+    <span class="ph-title">JUnit · DSA · Git — Video 2</span>
+    <span class="ph-cnt" id="pc-p2">0/3</span>
+    <span class="ph-sub">13:13:08 → 23:12:19</span>
+  </div>
+  <table>
+    <thead><tr><th class="cbw"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr id="row-11" data-phase="p2"><td class="cbw"><div class="cb" id="cb-11" onclick="toggle(11)"></div></td><td><div class="tn">JUnit</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">13:13 → 16:04</span></td><td>Ek baar dekho — baad mein practice aata rahega</td><td><span class="imp" style="background:var(--orange-dim);color:var(--orange)">LIGHT</span></td></tr>
+      <tr id="row-12" data-phase="p2"><td class="cbw"><div class="cb" id="cb-12" onclick="toggle(12)"></div></td><td><div class="tn">DSA</div><div class="ts-sub">Arrays · Search · Sort · LinkedList · Stack · Queue · Tree</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">16:04 → 21:11</span></td><td>Placement ke liye karo — Spring ke liye skip kar sakte</td><td><span class="imp" style="background:var(--red-dim);color:var(--red)">OPTIONAL</span></td></tr>
+      <tr id="row-13" data-phase="p2"><td class="cbw"><div class="cb" id="cb-13" onclick="toggle(13)"></div></td><td><div class="tn">Git</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">21:11 → 23:12</span></td><td>Commit, push, pull, branch — aaj se hi use shuru karo</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- PHASE 3 -->
+<div class="phase">
+  <div class="ph-head" style="border-left:3px solid var(--blue)">
+    <span class="ph-badge" style="background:var(--blue-dim);color:var(--blue)">PHASE 03</span>
+    <span class="ph-title">JDBC · Servlet · Hibernate · REST · Spring — Video 2</span>
+    <span class="ph-cnt" id="pc-p3">0/7</span>
+    <span class="ph-sub">23:12:20 → 40:41:12</span>
+  </div>
+  <table>
+    <thead><tr><th class="cbw"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr id="row-14" data-phase="p3"><td class="cbw"><div class="cb" id="cb-14" onclick="toggle(14)"></div></td><td><div class="tn">JDBC</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">23:12 → 24:33</span></td><td>Concept only — Spring JPA yahi internally karta hai</td><td><span class="imp" style="background:var(--orange-dim);color:var(--orange)">CONCEPT</span></td></tr>
+      <tr id="row-15" data-phase="p3"><td class="cbw"><div class="cb" id="cb-15" onclick="toggle(15)"></div></td><td><div class="tn">Servlet &amp; JSP</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">24:33 → 30:29</span></td><td>Purani tech — 1.5x speed pe dekho sirf</td><td><span class="imp" style="background:var(--orange-dim);color:var(--orange)">1.5× SPEED</span></td></tr>
+      <tr id="row-16" data-phase="p3"><td class="cbw"><div class="cb" id="cb-16" onclick="toggle(16)"></div></td><td><div class="tn">Hibernate</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">30:29 → 33:23</span></td><td>ORM, annotations, mapping — JPA ka base</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-17" data-phase="p3"><td class="cbw"><div class="cb" id="cb-17" onclick="toggle(17)"></div></td><td><div class="tn">REST API + JPA Theory</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">33:23 → 36:24</span></td><td>HTTP methods, status codes, JPA intro</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-18" data-phase="p3"><td class="cbw"><div class="cb" id="cb-18" onclick="toggle(18)"></div></td><td><div class="tn">Spring Framework Core</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">36:24 → 37:46</span></td><td>DI, IoC, Autowire, Bean — Spring Boot ka dil</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-19" data-phase="p3"><td class="cbw"><div class="cb" id="cb-19" onclick="toggle(19)"></div></td><td><div class="tn">Spring JDBC + Spring MVC</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">37:46 → 39:41</span></td><td>RequestParam, Model, ModelAttribute — MVC pattern</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-20" data-phase="p3"><td class="cbw"><div class="cb" id="cb-20" onclick="toggle(20)"></div></td><td><div class="tn">Spring Data JPA</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">40:12 → 40:41</span></td><td>Repository pattern — DB queries automatic ho jaati hain</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- PHASE 4 -->
+<div class="phase">
+  <div class="ph-head" style="border-left:3px solid var(--yellow)">
+    <span class="ph-badge" style="background:rgba(245,212,66,.12);color:var(--yellow)">PHASE 04</span>
+    <span class="ph-title">Spring Boot REST + Project — Video 2</span>
+    <span class="ph-cnt" id="pc-p4">0/2</span>
+    <span class="ph-sub">40:41:13 → 43:45:46 · SWITCH POINT ⚡</span>
+  </div>
+  <table>
+    <thead><tr><th class="cbw"></th><th>Topic</th><th>Timestamp</th><th>Notes</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr id="row-21" data-phase="p4"><td class="cbw"><div class="cb" id="cb-21" onclick="toggle(21)"></div></td><td><div class="tn">REST API using Spring Boot</div></td><td><span class="ts" style="background:var(--blue-dim);color:var(--blue)">40:41 → 41:17</span></td><td>GET/POST/PUT/DELETE endpoints — pure practical</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-22" data-phase="p4" class="hl"><td class="cbw"><div class="cb" id="cb-22" onclick="toggle(22)"></div></td><td><div class="tn">Spring Boot MVC Project ★</div><div class="ts-sub">← V2 ka LAST STOP — khud banao, phir switch karo</div></td><td><span class="ts" style="background:rgba(245,212,66,.12);color:var(--yellow)">41:17 → 43:45</span></td><td>Video band karo — khud project banao bina dekhte</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST+BUILD</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="sw-banner">
+  <div class="sw-icon">⇄</div>
+  <div>
+    <div class="sw-title">Exactly yahan switch karo → Video 1 pe (timestamp 41:40:32)</div>
+    <div class="sw-desc">Video 2 ka <span class="tsi">43:45:46</span> complete ho jaye — phir Video 1 ka <span class="tsi">41:40:32</span> se shuru karo. MongoDB project <span class="tsi">V2: 43:45:47</span> aur Spring AOP <span class="tsi">V2: 45:01:07</span> — dono skip karo.</div>
+  </div>
+</div>
+
+<!-- PHASE 5 -->
+<div class="phase">
+  <div class="ph-head" style="border-left:3px solid var(--orange)">
+    <span class="ph-badge" style="background:var(--orange-dim);color:var(--orange)">PHASE 05</span>
+    <span class="ph-title">Security · Docker · Cloud — Video 1</span>
+    <span class="ph-cnt" id="pc-p5">0/4</span>
+    <span class="ph-sub">Video 1 timestamps</span>
+  </div>
+  <table>
+    <thead><tr><th class="cbw"></th><th>Topic</th><th>Timestamp (V1)</th><th>Notes</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr id="row-23" data-phase="p5"><td class="cbw"><div class="cb" id="cb-23" onclick="toggle(23)"></div></td><td><div class="tn">Spring Security + JWT + OAuth2</div></td><td><span class="ts" style="background:var(--orange-dim);color:var(--orange)">41:40 → 44:56</span></td><td>Updated — OAuth2 bhi hai jo V2 mein nahi tha</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-24" data-phase="p5"><td class="cbw"><div class="cb" id="cb-24" onclick="toggle(24)"></div></td><td><div class="tn">Docker for Java</div></td><td><span class="ts" style="background:var(--orange-dim);color:var(--orange)">47:18 → 49:30</span></td><td>Spring Boot app containerize karo</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-25" data-phase="p5"><td class="cbw"><div class="cb" id="cb-25" onclick="toggle(25)"></div></td><td><div class="tn">Cloud Deployment</div></td><td><span class="ts" style="background:var(--orange-dim);color:var(--orange)">49:30 → 50:59</span></td><td>App live karo — portfolio ke liye zaroori</td><td><span class="imp" style="background:var(--green-dim);color:var(--green)">MUST</span></td></tr>
+      <tr id="row-26" data-phase="p5"><td class="cbw"><div class="cb" id="cb-26" onclick="toggle(26)"></div></td><td><div class="tn">Microservices + Kafka</div></td><td><span class="ts" style="background:var(--orange-dim);color:var(--orange)">52:08 → 55:34</span></td><td>Sab solid hone ke baad — bilkul rush mat karo</td><td><span class="imp" style="background:var(--red-dim);color:var(--red)">LAST</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="skip-box">
+  <div class="skip-lbl">Skip karo — abhi mat karo</div>
+  <span class="chip">V2 · MongoDB project (43:45:47)</span>
+  <span class="chip">V2 · Spring AOP (45:01:07)</span>
+  <span class="chip">V1 · Spring AI</span>
+  <span class="chip">V1 · Jenkins</span>
+  <span class="chip">V1 · Terraform</span>
+  <span class="chip">V1 · Ansible</span>
+  <span class="chip">V1 · Linux</span>
+  <span class="chip">V1 · DeepSeek/Ollama</span>
+</div>
+
+<div class="congrats" id="congrats">
+  <h2>🎉 Sab complete kar liya bhai!</h2>
+  <p>Ab ek solid Java + Spring Boot developer ho tum.<br>Next step: System Design shuru karo aur ek real project GitHub pe deploy karo!</p>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let totalSecs=60*60,remaining=totalSecs,timerInterval=null,running=false,sessions=0;
+const disp=document.getElementById('timer-display'),rf=document.getElementById('ring-fill'),C=188.5;
+function setP(m,btn){if(running)return;document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');totalSecs=m*60;remaining=totalSecs;updDisp()}
+function updDisp(){const m=Math.floor(remaining/60),s=remaining%60;disp.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');const pct=remaining/totalSecs,off=C*(1-pct);rf.style.strokeDashoffset=off;if(remaining<=0){rf.style.stroke='var(--red)';disp.className='timer-display done'}else if(remaining<=300){rf.style.stroke='var(--orange)';disp.className='timer-display warning'}else if(running){rf.style.stroke='var(--blue)';disp.className='timer-display running'}else{rf.style.stroke='var(--blue)';disp.className='timer-display'}}
+function startT(){if(running||remaining<=0)return;running=true;document.getElementById('btn-s').style.display='none';document.getElementById('btn-p').style.display='';timerInterval=setInterval(()=>{remaining--;updDisp();if(remaining===300)showT('⏰ 5 minutes bachi hain!','warn');if(remaining<=0){clearInterval(timerInterval);running=false;sessions++;document.getElementById('scnt').textContent=sessions;document.getElementById('btn-s').style.display='';document.getElementById('btn-p').style.display='none';showT('🎉 Session complete! Break lo.','done')}},1000)}
+function pauseT(){if(!running)return;clearInterval(timerInterval);running=false;document.getElementById('btn-s').style.display='';document.getElementById('btn-p').style.display='none';disp.className='timer-display'}
+function resetT(){clearInterval(timerInterval);running=false;remaining=totalSecs;document.getElementById('btn-s').style.display='';document.getElementById('btn-p').style.display='none';updDisp()}
+function showT(msg,type){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+(type||'');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000)}
+
+const TOTAL=26,PM={p1:[1,2,3,4,5,6,7,8,9,10],p2:[11,12,13],p3:[14,15,16,17,18,19,20],p4:[21,22],p5:[23,24,25,26]};
+let state={};
+try{state=JSON.parse(localStorage.getItem('javaplan_v3')||'{}')}catch(e){}
+function init(){for(let i=1;i<=TOTAL;i++)if(state[i])applyDone(i,false);updProg();updDisp()}
+function toggle(id){state[id]=!state[id];try{localStorage.setItem('javaplan_v3',JSON.stringify(state))}catch(e){}applyDone(id,true);updProg();if(state[id])showT('✓ Topic done!')}
+function applyDone(id,anim){const row=document.getElementById('row-'+id),cb=document.getElementById('cb-'+id);if(state[id]){cb.classList.add('checked');row.classList.add('row-done')}else{cb.classList.remove('checked');row.classList.remove('row-done')}}
+function updProg(){const done=Object.values(state).filter(Boolean).length,pct=Math.round(done/TOTAL*100);document.getElementById('prog-bar').style.width=pct+'%';document.getElementById('prog-pct').textContent=pct+'%';document.getElementById('prog-count').textContent=done+' / '+TOTAL+' topics complete';for(const[phase,ids]of Object.entries(PM)){const pd=ids.filter(id=>state[id]).length,pill=document.getElementById('pill-'+phase),cnt=document.getElementById('pc-'+phase);if(cnt)cnt.textContent=pd+'/'+ids.length;pill.className=pd===ids.length?'pill done':pd>0?'pill partial':'pill'}document.getElementById('congrats').className=done===TOTAL?'congrats show':'congrats'}
+init();
+</script>
+</body>
+</html>
